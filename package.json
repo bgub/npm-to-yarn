@@ -12,9 +12,14 @@
   "typings": "dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/npm-to-yarn.mjs",
-      "require": "./dist/npm-to-yarn.umd.js",
+      "import": {
+        "types": "./dist/types/index.d.mts",
+        "default": "./dist/npm-to-yarn.mjs"
+      },
+      "require": {
+        "types": "./dist/types/index.d.cts",
+        "default": "./dist/npm-to-yarn.umd.js"
+      },
       "default": "./dist/npm-to-yarn.umd.js"
     }
   },
