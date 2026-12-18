@@ -39,6 +39,9 @@ convert('npm install squirrelly', 'deno')
 convert('npm install squirrelly', 'nub')
 // nub add squirrelly
 
+convert('npm install squirrelly', 'vlt')
+// vlt install squirrelly
+
 // npx conversions
 
 convert('npx create-next-app', 'yarn')
@@ -49,6 +52,9 @@ convert('npx create-next-app', 'deno')
 
 convert('npx create-next-app', 'nub')
 // nubx create-next-app
+
+convert('npx create-next-app', 'vlt')
+// vlx create-next-app
 ```
 
 `npm-to-yarn` exposes a UMD build, so you can also install it with a CDN (it exposes global variable `n2y`)
@@ -59,7 +65,10 @@ convert('npx create-next-app', 'nub')
 /**
  * Converts between npm and yarn command
  */
-export default function convert (str: string, to: 'npm' | 'yarn' | 'pnpm' | 'bun' | 'deno' | 'nub'): string
+export default function convert (
+  str: string,
+  to: 'npm' | 'yarn' | 'pnpm' | 'bun' | 'deno' | 'nub' | 'vlt'
+): string
 ```
 
 ## ✔️ Tests

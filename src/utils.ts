@@ -115,5 +115,6 @@ export const executorCommands = {
   pnpm: 'pnpm dlx',
   bun: 'bun x',
   deno: 'deno x',
-  nub: 'nubx'
+  nub: 'nubx',
+  vlt: 'vlx'
 }

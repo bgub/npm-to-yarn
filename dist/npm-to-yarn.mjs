@@ -53,7 +53,8 @@ var executorCommands = {
     pnpm: 'pnpm dlx',
     bun: 'bun x',
     deno: 'deno x',
-    nub: 'nubx'
+    nub: 'nubx',
+    vlt: 'vlx'
 };
 
 function parse(command) {
@@ -211,7 +212,7 @@ function yarnToNPM(_m, command) {
     }
 }
 
-function convertInstallArgs$3(args) {
+function convertInstallArgs$4(args) {
     if (args.includes('--global') || args.includes('-g')) {
         args.unshift('global');
     }
@@ -247,14 +248,14 @@ var npmToYarnTable = {
             return ['install'];
         }
         args[0] = 'add';
-        return convertInstallArgs$3(args);
+        return convertInstallArgs$4(args);
     },
     i: function (args) {
         return npmToYarnTable.install(args);
     },
     uninstall: function (args) {
         args[0] = 'remove';
-        return convertInstallArgs$3(args);
+        return convertInstallArgs$4(args);
     },
     un: function (args) {
         return npmToYarnTable.uninstall(args);
@@ -511,7 +512,7 @@ function npmToPnpm(_m, command) {
     }
 }
 
-function convertInstallArgs$2(args) {
+function convertInstallArgs$3(args) {
     // bun uses -g and --global flags
     // bun mostly conforms to Yarn's CLI
     return args.map(function (item) {
@@ -559,7 +560,7 @@ function npmToBun(_m, command) {
             else {
                 args[0] = 'add';
             }
-            args = convertInstallArgs$2(args);
+            args = convertInstallArgs$3(args);
             break;
         case 'uninstall':
         case 'un':
@@ -567,7 +568,7 @@ function npmToBun(_m, command) {
         case 'r':
         case 'rm':
             args[0] = 'remove';
-            args = convertInstallArgs$2(args);
+            args = convertInstallArgs$3(args);
             break;
         case 'cache':
             if (args[1] === 'clean') {
@@ -587,7 +588,7 @@ function npmToBun(_m, command) {
         case 'list':
         case 'ls':
             // 'npm ls' => 'bun pm ls'
-            args = convertInstallArgs$2(args);
+            args = convertInstallArgs$3(args);
             args[0] = 'ls';
             args.unshift('pm');
             break;
@@ -611,7 +612,7 @@ function npmToBun(_m, command) {
             break;
         case 'link':
         case 'ln':
-            args = convertInstallArgs$2(args);
+            args = convertInstallArgs$3(args);
             args[0] = 'link';
             break;
         case 'stop':
@@ -637,7 +638,7 @@ function npmToBun(_m, command) {
     return "".concat(cmd, " ").concat(filtered.join(' ')).concat(cmd === 'npm' ? "\n# couldn't auto-convert command" : '').replace('=', ' ');
 }
 
-function convertInstallArgs$1(args) {
+function convertInstallArgs$2(args) {
     // Map npm's install flags onto `deno add`'s equivalents. `deno add` supports
     // `--dev`, `--save-exact` and `--save-optional` (as of Deno 2.9.3), so those
     // pass through; npm's default `--save`/`--save-prod` are implicit (Deno
@@ -685,7 +686,7 @@ function npmToDeno(_m, command) {
             }
             else {
                 args[0] = 'add';
-                args = convertInstallArgs$1(args);
+                args = convertInstallArgs$2(args);
             }
             break;
         case 'uninstall':
@@ -755,7 +756,7 @@ function npmToDeno(_m, command) {
     return "".concat(cmd, " ").concat(filtered.join(' ')).concat(cmd === 'npm' ? "\n# couldn't auto-convert command" : '').trim();
 }
 
-function convertInstallArgs(args) {
+function convertInstallArgs$1(args) {
     // nub's PM CLI mirrors pnpm's, so production dependencies are the default.
     // Drop npm's explicit production-save flags and pass supported flags through.
     return args.map(function (item) {
@@ -791,7 +792,7 @@ function npmToNub(_m, command) {
             if (args.filter(function (item) { return !item.startsWith('-'); }).length > 1) {
                 args[0] = 'add';
             }
-            args = convertInstallArgs(args);
+            args = convertInstallArgs$1(args);
             break;
         case 'uninstall':
         case 'un':
@@ -799,7 +800,7 @@ function npmToNub(_m, command) {
         case 'r':
         case 'rm':
             args[0] = 'remove';
-            args = convertInstallArgs(args);
+            args = convertInstallArgs$1(args);
             break;
         case 'ci':
             // clean, strict install from the lockfile
@@ -876,6 +877,88 @@ function npmToNub(_m, command) {
     return "".concat(cmd, " ").concat(filtered.join(' ')).concat(cmd === 'npm' ? "\n# couldn't auto-convert command" : '').trim();
 }
 
+function convertInstallArgs(args) {
+    // vlt saves to dependencies by default and rejects --save / -S.
+    return args.map(function (item) {
+        switch (item) {
+            case '--save':
+            case '-S':
+                return '';
+            default:
+                return item;
+        }
+    });
+}
+function npmToVlt(_m, command) {
+    var normalizedCommand = (command || '').trim();
+    var args = parse(normalizedCommand);
+    // vlt has no flag to skip the lockfile; keep npm rather than change the meaning.
+    if (args.includes('--no-package-lock')) {
+        return "npm ".concat(normalizedCommand, "\n# couldn't auto-convert command");
+    }
+    var cmd = 'vlt';
+    switch (args[0]) {
+        case 'install':
+        case 'i':
+            args = convertInstallArgs(args);
+            break;
+        case 'uninstall':
+        case 'un':
+        case 'remove':
+        case 'r':
+        case 'rm':
+            // `vlt r` is `vlt run`, so always spell out uninstall.
+            args[0] = 'uninstall';
+            args = convertInstallArgs(args);
+            break;
+        case 'ci':
+        case 'outdated':
+        case 'ls':
+        case 'list':
+        case 'pack':
+        case 'publish':
+        case 'version':
+        case 'view':
+        case 'login':
+        case 'logout':
+        case 'whoami':
+            break;
+        case 'update':
+        case 'up':
+            args[0] = 'update';
+            break;
+        case 'run':
+        case 'run-script':
+            args[0] = 'run';
+            break;
+        case 'test':
+        case 't':
+        case 'tst':
+            args = ['run', 'test'].concat(args.slice(1));
+            break;
+        case 'start':
+        case 'stop':
+            args.unshift('run');
+            break;
+        case 'init':
+        case 'create':
+            // `npm init <initializer>` runs create-<initializer>, like `vlt create`.
+            args[0] = args[1] && !args[1].startsWith('-') ? 'create' : 'init';
+            break;
+        case 'exec':
+            cmd = 'vlx';
+            args.splice(0, 1);
+            break;
+        default:
+            cmd = 'npm';
+            break;
+    }
+    // Unlike other managers, `vlt run` needs the `--` before script args that
+    // start with `-`, just like npm. Only vlx drops it.
+    var filtered = args.filter(Boolean).filter(function (arg) { return cmd !== 'vlx' || arg !== '--'; });
+    return "".concat(cmd, " ").concat(filtered.join(' ')).concat(cmd === 'npm' ? "\n# couldn't auto-convert command" : '').trim();
+}
+
 /**
  * Converts between npm and yarn command
  */
@@ -884,7 +967,7 @@ function convert(str, to) {
     // command, so package names that merely contain an executor substring
     // (e.g. `npm install npx-prettier`) still go through the normal mapping.
     var trimmed = str.trimStart();
-    var executor = ['npx', 'yarn dlx', 'pnpm dlx', 'bun x', 'nubx'].find(function (e) { return trimmed === e || trimmed.startsWith(e + ' '); });
+    var executor = ['npx', 'yarn dlx', 'pnpm dlx', 'bun x', 'nubx', 'vlx'].find(function (e) { return trimmed === e || trimmed.startsWith(e + ' '); });
     if (executor) {
         return str.replace(executor, executorCommands[to]);
     }
@@ -902,6 +985,9 @@ function convert(str, to) {
     }
     else if (to === 'nub') {
         return str.replace(/npm(?: +([^&\n\r]*))?/gm, npmToNub);
+    }
+    else if (to === 'vlt') {
+        return str.replace(/npm(?: +([^&\n\r]*))?/gm, npmToVlt);
     }
     else {
         return str.replace(/npm(?: +([^&\n\r]*))?/gm, npmToYarn);
