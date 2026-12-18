@@ -8,4 +8,5 @@ export declare const executorCommands: {
     bun: string;
     deno: string;
     nub: string;
+    vlt: string;
 };

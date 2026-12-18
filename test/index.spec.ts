@@ -838,3 +838,88 @@ describe('to nubx tests', () => {
     expect(convert(sourceValue, 'nub')).toEqual(nubValue)
   })
 })
+
+describe('NPM to vlt tests', () => {
+  const tests: [npm: string, vlt: string][] = [
+    // install
+    ['npm install', 'vlt install'],
+    ['npm i', 'vlt i'],
+    ['npm install squirrelly', 'vlt install squirrelly'],
+    ['npm i squirrelly', 'vlt i squirrelly'],
+    ['npm install foo bar', 'vlt install foo bar'],
+    ['npm install squirrelly --save-dev', 'vlt install squirrelly --save-dev'],
+    ['npm install squirrelly -D', 'vlt install squirrelly -D'],
+    ['npm install squirrelly --save', 'vlt install squirrelly'],
+    ['npm install squirrelly -S', 'vlt install squirrelly'],
+    ['npm install squirrelly -E', 'vlt install squirrelly -E'],
+    ['npm install squirrelly -O', 'vlt install squirrelly -O'],
+    ['npm install squirrelly --no-package-lock', "npm install squirrelly --no-package-lock\n# couldn't auto-convert command"],
+    // package names that merely contain an executor substring are not executors
+    ['npm install vlx', 'vlt install vlx'],
+    ['npm install vlx-prettier', 'vlt install vlx-prettier'],
+    // global
+    ['npm install -g squirrelly', 'vlt install -g squirrelly'],
+    ['npm install squirrelly --global', 'vlt install squirrelly --global'],
+    // uninstall: `vlt r` is run, so always spell out uninstall
+    ['npm uninstall squirrelly', 'vlt uninstall squirrelly'],
+    ['npm remove squirrelly', 'vlt uninstall squirrelly'],
+    ['npm r squirrelly', 'vlt uninstall squirrelly'],
+    ['npm rm squirrelly', 'vlt uninstall squirrelly'],
+    ['npm uninstall -g squirrelly', 'vlt uninstall -g squirrelly'],
+    // ci / outdated / update / list / pack
+    ['npm ci', 'vlt ci'],
+    ['npm outdated', 'vlt outdated'],
+    ['npm update', 'vlt update'],
+    ['npm update foo', 'vlt update foo'],
+    ['npm up', 'vlt update'],
+    ['npm ls', 'vlt ls'],
+    ['npm list', 'vlt list'],
+    ['npm pack', 'vlt pack'],
+    ['npm publish', 'vlt publish'],
+    // run keeps `--`: vlt needs it before args that start with `-`
+    ['npm run', 'vlt run'],
+    ['npm run build', 'vlt run build'],
+    ['npm run xxx -- --arg', 'vlt run xxx -- --arg'],
+    ['npm run-script build', 'vlt run build'],
+    // test / start / stop run scripts
+    ['npm test', 'vlt run test'],
+    ['npm t', 'vlt run test'],
+    ['npm test -- --watch', 'vlt run test -- --watch'],
+    ['npm start', 'vlt run start'],
+    ['npm stop', 'vlt run stop'],
+    // init / create
+    ['npm init', 'vlt init'],
+    ['npm init -y', 'vlt init -y'],
+    ['npm init docusaurus', 'vlt create docusaurus'],
+    ['npm init docusaurus@latest my-website classic', 'vlt create docusaurus@latest my-website classic'],
+    ['npm create vite', 'vlt create vite'],
+    ['npm create @scope/foo', 'vlt create @scope/foo'],
+    // exec -> vlx
+    ['npm exec custom', 'vlx custom'],
+    ['npm exec custom -- --version', 'vlx custom --version'],
+    // npx -> vlx
+    ['npx create-next-app', 'vlx create-next-app'],
+    ['npx prettier -w .', 'vlx prettier -w .'],
+    ['npx @neutrinojs/create-project my-app', 'vlx @neutrinojs/create-project my-app'],
+    // no clean vlt equivalent -> keep npm command
+    ['npm doctor', "npm doctor\n# couldn't auto-convert command"]
+  ]
+
+  it.each(tests)('%s', (npmValue, vltValue) => {
+    expect(convert(npmValue, 'vlt')).toEqual(vltValue)
+  })
+})
+
+describe('to vlx tests', () => {
+  const tests: [source: string, vlt: string][] = [
+    ['npx create-next-app', 'vlx create-next-app'],
+    ['yarn dlx create-next-app', 'vlx create-next-app'],
+    ['pnpm dlx create-next-app', 'vlx create-next-app'],
+    ['bun x create-next-app', 'vlx create-next-app'],
+    ['nubx create-next-app', 'vlx create-next-app']
+  ]
+
+  it.each(tests)('%s', (sourceValue, vltValue) => {
+    expect(convert(sourceValue, 'vlt')).toEqual(vltValue)
+  })
+})
